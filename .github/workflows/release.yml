@@ -1,0 +1,108 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-jars:
+    name: Build Release JARs
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Build with Maven
+        run: mvn clean package -B
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: jolt-jar
+          path: target/jolt-0.2.0-jar-with-dependencies.jar
+
+  build-native:
+    name: Build Native - ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            artifact-name: jolt-linux-amd64
+            executable: jolt
+          - os: macos-latest
+            artifact-name: jolt-macos-amd64
+            executable: jolt
+          - os: windows-latest
+            artifact-name: jolt-windows-amd64.exe
+            executable: jolt.exe
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up GraalVM
+        uses: graalvm/setup-graalvm@v1
+        with:
+          java-version: '21'
+          distribution: 'graalvm'
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build with Maven
+        run: mvn clean package -B
+
+      - name: Build native image
+        run: mvn -Pnative native:compile
+
+      - name: Upload native executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact-name }}
+          path: target/${{ matrix.executable }}
+
+  create-release:
+    name: Create GitHub Release
+    needs: [build-jars, build-native]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v1
+        with:
+          files: |
+            artifacts/jolt-jar/jolt-0.2.0-jar-with-dependencies.jar
+            artifacts/jolt-linux-amd64/jolt
+            artifacts/jolt-macos-amd64/jolt
+            artifacts/jolt-windows-amd64.exe/jolt.exe
+          draft: false
+          prerelease: false
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Update CHANGELOG
+        run: |
+          echo "Release ${{ github.ref_name }} created successfully!" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "## Artifacts" >> $GITHUB_STEP_SUMMARY
+          echo "- Universal JAR (all platforms)" >> $GITHUB_STEP_SUMMARY
+          echo "- Native executable for Linux" >> $GITHUB_STEP_SUMMARY
+          echo "- Native executable for macOS" >> $GITHUB_STEP_SUMMARY
+          echo "- Native executable for Windows" >> $GITHUB_STEP_SUMMARY

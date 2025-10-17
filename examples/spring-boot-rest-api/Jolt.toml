@@ -1,0 +1,15 @@
+[package]
+name = "spring-boot-rest-api"
+version = "0.1.0"
+authors = ["Jolt Team"]
+description = "A Spring Boot REST API example built with Jolt"
+main-class = "com.example.Application"
+
+[build]
+java-version = 21
+
+[dependencies]
+"org.springframework.boot:spring-boot-starter-web" = "3.2.0"
+
+[dev-dependencies]
+"org.springframework.boot:spring-boot-starter-test" = "3.2.0"

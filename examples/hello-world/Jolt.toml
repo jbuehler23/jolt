@@ -1,0 +1,9 @@
+[package]
+name = "hello-world"
+version = "0.1.0"
+authors = ["Jolt Team"]
+description = "A simple hello world application"
+main-class = "HelloWorld"
+
+[build]
+java-version = 21

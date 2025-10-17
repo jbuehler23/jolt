@@ -1,0 +1,74 @@
+name: Test Examples
+
+on:
+  push:
+    branches: [ main, develop ]
+    paths:
+      - 'examples/**'
+      - 'src/**'
+      - 'pom.xml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'examples/**'
+
+jobs:
+  test-examples:
+    name: Test ${{ matrix.example }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        example:
+          - hello-world
+          - with-dependencies
+          - with-tests
+          - spring-boot-rest-api
+          - quarkus-microservice
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Build Jolt
+        run: mvn clean package -B -q
+
+      - name: Test ${{ matrix.example }}
+        run: |
+          cd examples/${{ matrix.example }}
+          java -jar ../../target/jolt-0.2.0-jar-with-dependencies.jar build
+
+      - name: Run tests (if applicable)
+        if: matrix.example == 'with-tests'
+        run: |
+          cd examples/${{ matrix.example }}
+          java -jar ../../target/jolt-0.2.0-jar-with-dependencies.jar test
+
+  test-workspace:
+    name: Test Workspace
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Build Jolt
+        run: mvn clean package -B -q
+
+      - name: Test workspace build
+        run: |
+          cd examples/workspace-demo
+          java -jar ../../target/jolt-0.2.0-jar-with-dependencies.jar build

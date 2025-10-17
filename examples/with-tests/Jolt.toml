@@ -1,0 +1,13 @@
+[package]
+name = "calculator"
+version = "0.1.0"
+authors = ["Jolt Team"]
+description = "Example project with JUnit tests"
+main-class = "Calculator"
+
+[build]
+java-version = 21
+
+[dev-dependencies]
+"org.junit.jupiter:junit-jupiter-api" = "5.10.1"
+"org.junit.jupiter:junit-jupiter-engine" = "5.10.1"

@@ -1,0 +1,12 @@
+[package]
+name = "json-processor"
+version = "0.1.0"
+authors = ["Jolt Team"]
+description = "Example project with external dependencies"
+main-class = "JsonProcessor"
+
+[build]
+java-version = 21
+
+[dependencies]
+"com.google.code.gson:gson" = "2.10.1"

@@ -1,0 +1,7 @@
+[package]
+name = "utils"
+version = "0.1.0"
+description = "Utility functions module"
+
+[build]
+java-version = 21
